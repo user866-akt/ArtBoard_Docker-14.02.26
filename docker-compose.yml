@@ -1,0 +1,34 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:17
+    container_name: artboard-postgres
+    environment:
+      POSTGRES_DB: artboard
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 7777
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./full_backup.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - artboard-network
+
+  app:
+    build: .
+    container_name: artboard-app
+    ports:
+      - "8080:8080"
+    depends_on:
+      - postgres
+    networks:
+      - artboard-network
+
+networks:
+  artboard-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
